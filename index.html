@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collins AI 词汇基因诊断系统</title>
+    <!-- Tailwind CSS 核心库 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05070a;
+            color: #e2e8f0;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .step-content { display: none; }
+        .step-content.active { display: block; animation: fadeIn 0.5s ease-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loader {
+            border: 3px solid rgba(99, 102, 241, 0.1);
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex flex-col items-center">
+        <!-- 导航栏 -->
+        <nav class="w-full max-w-5xl p-6 flex justify-between items-center border-b border-white/5">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center font-bold text-white">C</div>
+                <span class="font-bold tracking-tight text-xl text-white uppercase">Collins <span class="text-indigo-500">AI</span></span>
+            </div>
+            <div class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-mono">Protocol v2.4</div>
+        </nav>
+
+        <main class="w-full max-w-xl px-6 py-12 flex-grow">
+            
+            <!-- 1. 落地页 -->
+            <div id="step-landing" class="step-content active text-center space-y-8 mt-12">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-sm">
+                    ✨ 核心词汇分布深度测试
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-white leading-[1.1]">
+                    找出你的英语<br />
+                    <span class="gradient-text">词汇认知断层</span>
+                </h1>
+                <p class="text-slate-400 text-lg leading-relaxed">
+                    基于柯林斯 COBUILD 语料库逻辑，通过词频权重精准定位你的能力边界。
+                </p>
+                <button onclick="goToTest()" class="w-full py-5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold transition-all shadow-[0_0_30px_rgba(79,70,229,0.3)] text-lg">
+                    开始深度诊断
+                </button>
+                <div class="pt-8 text-[10px] text-slate-600 tracking-widest uppercase">已匹配全球 14.7 亿词频样本</div>
+            </div>
+
+            <!-- 2. 测试页 -->
+            <div id="step-testing" class="step-content space-y-10">
+                <div class="flex justify-between items-end border-b border-white/5 pb-4">
+                    <div>
+                        <span class="text-indigo-500 font-mono text-sm tracking-widest uppercase" id="step-num">STEP 01</span>
+                        <h2 class="text-slate-500 text-[10px] uppercase tracking-[0.3em] mt-1">Target Analysis</h2>
+                    </div>
+                    <div id="word-level" class="text-right text-[10px] text-slate-500 font-mono italic">Collins 5★</div>
+                </div>
+
+                <div class="py-12 text-center">
+                    <h3 id="current-word" class="text-6xl font-bold text-white tracking-tighter">Potential</h3>
+                </div>
+
+                <div id="options-container" class="grid gap-4">
+                    <!-- 选项由JS动态注入 -->
+                </div>
+                <button onclick="goToAnalyzing()" class="w-full text-center py-4 text-slate-600 text-sm hover:text-slate-400 transition-colors">不认识 / 模糊</button>
+            </div>
+
+            <!-- 3. 分析加载页 -->
+            <div id="step-analyzing" class="step-content text-center py-24 space-y-8">
+                <div class="flex justify-center">
+                    <div class="loader"></div>
+                </div>
+                <p id="analysis-text" class="text-indigo-400 font-mono text-sm tracking-[0.2em] uppercase">正在检索全球语料库...</p>
+            </div>
+
+            <!-- 4. 结果页 -->
+            <div id="step-result" class="step-content space-y-8">
+                <div class="text-center space-y-2">
+                    <h2 class="text-2xl font-bold text-white">词汇基因诊断报告</h2>
+                    <p class="text-slate-500 font-mono text-[10px] tracking-widest uppercase">Report ID: #VX-2025-9981</p>
+                </div>
+
+                <div class="glass rounded-3xl p-8 space-y-8">
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs uppercase tracking-wider">
+                                <span class="text-slate-400">Collins 5-Star (基础核心)</span>
+                                <span class="text-green-400">92% 稳固</span>
+                            </div>
+                            <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-green-500" style="width: 92%"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 border-l-2 border-red-500/30 pl-4">
+                            <div class="flex justify-between text-xs uppercase tracking-wider">
+                                <span class="text-slate-400">Collins 4-Star (职场/进阶)</span>
+                                <span class="text-red-400">35% 严重断层</span>
+                            </div>
+                            <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.4)]" style="width: 35%"></div>
+                            </div>
+                            <p class="text-[10px] text-red-400/80 font-medium">Critical Gap: 你的进阶表达与深度阅读存在认知盲区</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-white">4,280</div>
+                            <div class="text-[9px] text-slate-500 uppercase tracking-widest">预估词汇量</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-indigo-400">B2-</div>
+                            <div class="text-[9px] text-slate-500 uppercase tracking-widest">CEFR 等级评定</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 转化模块 -->
+                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-8 relative overflow-hidden group">
+                    <div class="relative z-10 space-y-4 text-center">
+                        <h3 class="text-2xl font-bold text-white leading-tight">
+                            修复 4-Star 断层计划
+                        </h3>
+                        <p class="text-indigo-100/70 text-xs leading-relaxed text-left">
+                            诊断系统已为您匹配 21 天“精准爆破”方案。我们将绕过无效重复，专门攻克您刚才测试中表现出的 4 星级认知弱点。
+                        </p>
+                        <button class="w-full py-4 bg-white text-indigo-600 rounded-2xl font-extrabold hover:scale-[1.02] transition-transform shadow-xl">
+                            ￥29 获取完整修复方案
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="w-full py-4 text-slate-600 text-xs hover:text-slate-400 transition-colors uppercase tracking-widest">重新开始诊断</button>
+            </div>
+
+        </main>
+
+        <footer class="w-full py-8 border-t border-white/5 text-center">
+            <p class="text-[9px] text-slate-600 tracking-[0.4em] uppercase font-medium">Powered by Collins Corpus Analysis</p>
+        </footer>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            { word: "Potential", level: 5, options: ["潜在的/可能性", "专注的", "强有力的", "复杂的"] },
+            { word: "Facilitate", level: 4, options: ["模仿", "促进/使便利", "抗议", "观察"] },
+            { word: "Constraint", level: 4, options: ["建设", "一致", "限制/约束", "对比"] }
+        ];
+
+        let currentIdx = 0;
+
+        function showStep(stepId) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('step-' + stepId).classList.add('active');
+        }
+
+        function goToTest() {
+            showStep('testing');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = QUESTIONS[currentIdx];
+            document.getElementById('step-num').innerText = 'STEP 0' + (currentIdx + 1);
+            document.getElementById('word-level').innerText = 'Collins ' + q.level + '★';
+            document.getElementById('current-word').innerText = q.word;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-5 text-left glass rounded-2xl hover:border-indigo-500/50 hover:bg-white/5 transition-all group flex justify-between items-center";
+                btn.onclick = nextQuestion;
+                btn.innerHTML = `
+                    <span class="text-slate-300 group-hover:text-white transition-colors">${opt}</span>
+                    <div class="w-5 h-5 rounded-full border border-white/20 group-hover:border-indigo-500 flex items-center justify-center text-[8px]">${i + 1}</div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function nextQuestion() {
+            if (currentIdx < QUESTIONS.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                goToAnalyzing();
+            }
+        }
+
+        function goToAnalyzing() {
+            showStep('analyzing');
+            const texts = ["正在检索全球语料库...", "发现 4 星级词汇断层...", "正在生成诊断报告..."];
+            let i = 0;
+            const timer = setInterval(() => {
+                if (i < texts.length - 1) {
+                    i++;
+                    document.getElementById('analysis-text').innerText = texts[i];
+                } else {
+                    clearInterval(timer);
+                    showStep('result');
+                }
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
